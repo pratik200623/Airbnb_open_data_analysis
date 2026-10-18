@@ -1,0 +1,6 @@
+price_category,tier_order,min_price,max_price,tier_description
+Budget,1,0,50,Ultra-budget options under $50/night
+Economy,2,51,100,Affordable accommodation $51-$100/night
+Standard,3,101,200,Mid-tier standard lodging $101-$200/night
+Premium,4,201,500,Upscale properties $201-$500/night
+Luxury,5,501,10000,High-end luxury suites above $500/night

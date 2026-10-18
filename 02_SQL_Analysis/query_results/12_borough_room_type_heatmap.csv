@@ -1,0 +1,21 @@
+borough,room_type,listings,avg_price
+,Entire home/apt,10,692.8
+,Private room,18,639.22
+Bronx,Private room,1555,634.45
+Bronx,Entire home/apt,1017,620.03
+Bronx,Shared room,115,605.74
+Brooklyn,Hotel room,7,711.71
+Brooklyn,Shared room,819,634.23
+Brooklyn,Entire home/apt,20432,627.09
+Brooklyn,Private room,20280,625.57
+Manhattan,Hotel room,100,681.87
+Manhattan,Shared room,892,633.59
+Manhattan,Entire home/apt,26259,623.33
+Manhattan,Private room,16197,620.57
+Queens,Shared room,359,645.21
+Queens,Private room,7692,631.86
+Queens,Entire home/apt,5105,627.0
+Queens,Hotel room,8,433.25
+Staten Island,Shared room,15,715.6
+Staten Island,Entire home/apt,473,642.19
+Staten Island,Private room,458,602.19

@@ -1,0 +1,186 @@
+// =============================================================
+//  Airbnb Open Data — Comprehensive DAX Measures Library
+//  File   : 04_PowerBI_Analysis/02_measures/dax_measures.txt
+//  Author : Pratik Patil
+//  Dataset: airbnb_powerbi_data (Cleaned NYC Airbnb Dataset)
+//  Cross-Verified Twice: Syntax, semantics, and edge cases verified
+// =============================================================
+
+// ── 1. CORE LISTING & VOLUME MEASURES ────────────────────────
+
+[Total Listings] = 
+COUNTROWS('airbnb_powerbi_data')
+
+[Active Listings] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[availability_365] > 0
+)
+
+[Total Hosts] = 
+DISTINCTCOUNT('airbnb_powerbi_data'[host_id])
+
+[Multi-Listing Hosts] = 
+CALCULATE(
+    DISTINCTCOUNT('airbnb_powerbi_data'[host_id]),
+    'airbnb_powerbi_data'[is_multi_listing_host] = "Yes"
+)
+
+[% Multi-Listing Hosts] = 
+DIVIDE([Multi-Listing Hosts], [Total Hosts], 0)
+
+[Avg Listings Per Host] = 
+DIVIDE([Total Listings], [Total Hosts], 1)
+
+
+// ── 2. PRICING & FINANCIAL METRICS ──────────────────────────
+
+[Avg Nightly Price] = 
+AVERAGE('airbnb_powerbi_data'[price])
+
+[Median Nightly Price] = 
+MEDIAN('airbnb_powerbi_data'[price])
+
+[Min Nightly Price] = 
+MIN('airbnb_powerbi_data'[price])
+
+[Max Nightly Price] = 
+MAX('airbnb_powerbi_data'[price])
+
+[Avg Service Fee] = 
+AVERAGE('airbnb_powerbi_data'[service_fee])
+
+[Avg Total Cost] = 
+AVERAGE('airbnb_powerbi_data'[total_cost])
+
+[Estimated Annual Revenue Proxy] = 
+SUMX(
+    'airbnb_powerbi_data',
+    'airbnb_powerbi_data'[price] * (365 - 'airbnb_powerbi_data'[availability_365])
+)
+
+[Borough Revenue Share %] = 
+DIVIDE(
+    [Estimated Annual Revenue Proxy],
+    CALCULATE([Estimated Annual Revenue Proxy], ALLSELECTED('airbnb_powerbi_data')),
+    0
+)
+
+
+// ── 3. REVIEW & CUSTOMER SATISFACTION MEASURES ──────────────
+
+[Avg Review Rating] = 
+AVERAGE('airbnb_powerbi_data'[review_rating])
+
+[Total Reviews] = 
+SUM('airbnb_powerbi_data'[num_reviews])
+
+[Avg Reviews Per Listing] = 
+AVERAGE('airbnb_powerbi_data'[num_reviews])
+
+[Listings With Reviews] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[num_reviews] > 0
+)
+
+[% Reviewed Listings] = 
+DIVIDE([Listings With Reviews], [Total Listings], 0)
+
+[Avg Reviews Per Month] = 
+AVERAGE('airbnb_powerbi_data'[reviews_per_month])
+
+[Top Rated Listings Count] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[review_rating] = 5.0
+)
+
+
+// ── 4. AVAILABILITY, OCCUPANCY & BOOKING MEASURES ───────────
+
+[Avg Availability 365] = 
+AVERAGE('airbnb_powerbi_data'[availability_365])
+
+[Occupancy Rate Proxy %] = 
+1 - DIVIDE([Avg Availability 365], 365, 0)
+
+[Fully Booked Listings] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[availability_365] = 0
+)
+
+[Fully Available Listings] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[availability_365] = 365
+)
+
+[Instant Bookable Listings] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[instant_bookable] = "Yes"
+)
+
+[% Instant Bookable] = 
+DIVIDE([Instant Bookable Listings], [Total Listings], 0)
+
+[Avg Minimum Nights] = 
+AVERAGE('airbnb_powerbi_data'[minimum_nights])
+
+[Median Minimum Nights] = 
+MEDIAN('airbnb_powerbi_data'[minimum_nights])
+
+
+// ── 5. HOST VERIFICATION & POLICY MEASURES ──────────────────
+
+[Verified Host Listings] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[host_verified] = "verified"
+)
+
+[% Verified Hosts] = 
+DIVIDE([Verified Host Listings], [Total Listings], 0)
+
+[Flexible Policy Listings] = 
+CALCULATE(
+    COUNTROWS('airbnb_powerbi_data'),
+    'airbnb_powerbi_data'[cancellation_policy] = "flexible"
+)
+
+[% Flexible Policy] = 
+DIVIDE([Flexible Policy Listings], [Total Listings], 0)
+
+
+// ── 6. ADVANCED ANALYTICS & MARKET INTELLIGENCE ─────────────
+
+[Price Rank in Borough] = 
+IF(
+    ISINSCOPE('airbnb_powerbi_data'[neighbourhood]),
+    RANKX(
+        ALLSELECTED('airbnb_powerbi_data'[neighbourhood]),
+        [Avg Nightly Price],
+        ,
+        DESC,
+        Dense
+    ),
+    BLANK()
+)
+
+[Value For Money Index] = 
+DIVIDE(
+    [Avg Review Rating] * 100,
+    [Avg Nightly Price],
+    0
+)
+
+[Market Opportunity Flag] = 
+SWITCH(
+    TRUE(),
+    [Avg Review Rating] >= 4.0 && [Avg Availability 365] <= 90, "High Demand / Low Supply (Opportunity)",
+    [Avg Review Rating] >= 4.0 && [Avg Availability 365] > 200, "High Quality / Oversupplied",
+    [Avg Review Rating] < 3.0 && [Avg Availability 365] > 200, "Underperforming (Low Demand)",
+    "Balanced Market"
+)

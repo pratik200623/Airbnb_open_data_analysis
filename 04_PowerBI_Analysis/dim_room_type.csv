@@ -1,0 +1,5 @@
+room_type,room_category,typical_capacity,privacy_level
+Entire home/apt,Entire Property,2-6 Guests,Full
+Private room,Private Unit,1-2 Guests,High
+Shared room,Shared Unit,1 Guest,Low
+Hotel room,Commercial Hospitality,1-4 Guests,Full
